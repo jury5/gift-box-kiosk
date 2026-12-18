@@ -1,3 +1,4 @@
+<!--
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -87,7 +88,6 @@
         <h1>🎁 Unlock Your Gift Box!</h1>
         <p>Enter your details, follow our Instagram page, then claim your prize. One gift box per person.</p>
 
-        <!-- Step 1: Details -->
         <div class="row">
             <div class="field">
                 <label for="name">Name</label>
@@ -108,13 +108,11 @@
         </div>
         <div class="hint">Name, surname and at least one of email or phone are required.</div>
 
-        <!-- Step 2: Follow on Instagram (looks locked until the details are valid) -->
         <a href="https://instagram.com/ipkonbiscuit" target="_blank" rel="noopener"
            id="insta-btn" class="btn btn-instagram disabled" aria-disabled="true">
             2. Follow Us on Instagram
         </a>
 
-        <!-- Step 3: Claim (locked until the server confirms you're a new user) -->
         <button id="claim-btn" class="btn btn-claim" disabled>
             3. Claim Your Gift Box!
         </button>
@@ -245,6 +243,122 @@
                 claimBtn.disabled = false;
             }
         });
+-->
+    
+    <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claim Your Gift Box!</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1f4068, #162447);
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 36px 32px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            max-width: 420px;
+            width: 100%;
+        }
+        h1 { margin: 0 0 10px; font-size: 24px; color: #e43f5a; }
+        p { color: #cfd8dc; font-size: 14px; margin: 0 0 24px; }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            margin-bottom: 15px;
+            transition: 0.3s;
+            font-family: inherit;
+        }
+        .btn-instagram { background: #e1306c; color: white; }
+        .btn-instagram:hover { background: #c13584; }
+        .btn-claim { background: #00adb5; color: white; }
+        .btn-claim:hover { background: #00818a; }
+        .btn:disabled {
+            background: #455a64;
+            color: #b0bec5;
+            cursor: not-allowed;
+        }
+        #status-msg { margin-top: 8px; font-size: 14px; font-weight: bold; min-height: 20px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🎁 Unlock Your Gift Box!</h1>
+        <p>Follow our Instagram page first, then tap the button below to claim your prize.</p>
+
+        <!-- Step 1: Follow on Instagram -->
+        <a href="https://instagram.com/ipkonbiscuit" target="_blank" rel="noopener"
+           id="insta-btn" class="btn btn-instagram">
+            1. Follow Us on Instagram
+        </a>
+
+        <!-- Step 2: Claim (unlocks once Instagram button is clicked) -->
+        <button id="claim-btn" class="btn btn-claim" disabled>
+            2. Claim Your Gift Box!
+        </button>
+
+        <div id="status-msg" role="status" aria-live="polite"></div>
+    </div>
+
+    <script>
+        const instaBtn = document.getElementById('insta-btn');
+        const claimBtn = document.getElementById('claim-btn');
+        const statusMsg = document.getElementById('status-msg');
+
+        function setStatus(text, color) {
+            statusMsg.style.color = color || '#cfd8dc';
+            statusMsg.innerText = text;
+        }
+
+        instaBtn.addEventListener('click', () => {
+            claimBtn.disabled = false;
+            setStatus('Thanks! You can now claim your gift box.', '#00adb5');
+        });
+
+        claimBtn.addEventListener('click', async () => {
+            claimBtn.disabled = true;
+            setStatus('Opening your gift box...', '#ffeb3b');
+
+            try {
+                const res = await fetch('/claim', { method: 'POST' });
+                const result = await res.json();
+
+                if (res.ok) {
+                    setStatus('Success! Your gift box is opening now! 🎉', '#4caf50');
+                } else {
+                    throw new Error(result.message || 'Failed to trigger');
+                }
+            } catch (err) {
+                setStatus(err.message || 'Error triggering machine. Try again!', '#f44336');
+                claimBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
 
         refreshInstagramButton();
     </script>
